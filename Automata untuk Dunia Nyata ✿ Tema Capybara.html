@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automata untuk Dunia Nyata — Capybara Mocha Lounge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* COLOR PALETTE DARI GAMBAR RUANG TAMU CREAM COKELAT & MOCHA */
+      --bg-cream: #F5EFE6;
+      --bg-sand: #EBE2D5;
+      --surface-white: rgba(255, 253, 249, 0.88);
+      --surface-solid: #FFFDF9;
+      --walnut-dark: #3D2B1F;
+      --mocha-brown: #8D6E53;
+      --mocha-soft: #EFE6DA;
+      --cove-amber: #C9935B;
+      --taupe-muted: #6E5B4B;
+      --border-line: rgba(61, 43, 31, 0.16);
+      --border-strong: rgba(61, 43, 31, 0.35);
+      --botanical-green: #4D7C56;
+      --botanical-soft: #E3EFE5;
+      --terracotta-err: #C45B49;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--walnut-dark);
+      line-height: 1.75;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* WARM SUNLIGHT & COVE LIGHTING GLOW */
+    .sun-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(115px);
+      pointer-events: none;
+      z-index: 0;
+      animation: ambientSway 15s ease-in-out infinite alternate;
+    }
+    .glow-top {
+      width: 540px; height: 340px;
+      background: rgba(201, 147, 91, 0.24);
+      top: -110px; left: 50%;
+      transform: translateX(-50%);
+    }
+    .glow-bottom {
+      width: 440px; height: 440px;
+      background: rgba(141, 110, 83, 0.16);
+      bottom: 4%; right: -90px;
+      animation-delay: -6s;
+    }
+
+    @keyframes ambientSway {
+      0% { opacity: 0.75; transform: translateX(-50%) scale(1); }
+      100% { opacity: 1; transform: translateX(-47%) scale(1.07); }
+    }
+
+    /* ARCHITECTURAL TOP HEADER */
+    .arch-header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(245, 239, 230, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .arch-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .studio-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--walnut-dark);
+    }
+
+    .studio-line {
+      width: 28px;
+      height: 2px;
+      background: var(--mocha-brown);
+    }
+
+    .top-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--walnut-dark);
+      border: 1px solid var(--border-strong);
+      padding: 5px 14px;
+      border-radius: 6px;
+      background: var(--surface-solid);
+    }
+
+    /* HERO SHOWCASE */
+    .hero-showcase {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 62px 28px 52px;
+      border-bottom: 1px solid var(--border-line);
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--mocha-brown);
+      margin-bottom: 14px;
+    }
+
+    .hero-headline {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.8rem, 5.4vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.04;
+      color: var(--walnut-dark);
+      margin-bottom: 20px;
+    }
+
+    .hero-headline em {
+      color: var(--mocha-brown);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .hero-summary {
+      font-size: 1.02rem;
+      color: var(--taupe-muted);
+      max-width: 540px;
+      margin-bottom: 30px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .btn-luxe {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 26px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-walnut {
+      background: var(--walnut-dark);
+      color: #FFFDF9;
+      border: 1px solid var(--walnut-dark);
+    }
+
+    .btn-walnut:hover {
+      background: var(--mocha-brown);
+      border-color: var(--mocha-brown);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(61, 43, 31, 0.18);
+    }
+
+    .btn-outline {
+      background: var(--surface-solid);
+      color: var(--walnut-dark);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--mocha-soft);
+      border-color: var(--walnut-dark);
+    }
+
+    /* CAPYBARA LOUNGE FRAME (NUANSA CREAM & WALNUT SLATS) */
+    .lounge-frame {
+      background: linear-gradient(165deg, #FFFDF9 0%, #EFE6DA 100%);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 18px 40px rgba(61, 43, 31, 0.1);
+      text-align: center;
+    }
+
+    .lounge-frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(141, 110, 83, 0.25);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .capy-float-slow {
+      animation: capyHover 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 10px 14px rgba(61, 43, 31, 0.18));
+    }
+
+    @keyframes capyHover {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .lamp-pulse {
+      animation: lampGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes lampGlow {
+      0% { opacity: 0.45; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .frame-caption {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-line);
+      font-size: 0.85rem;
+      color: var(--taupe-muted);
+      font-style: italic;
+    }
+
+    /* ASYMMETRIC SPLIT WORKSPACE */
+    .workspace-grid {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 28px 90px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .chapter-rail {
+      position: sticky;
+      top: 84px;
+      border-left: 2px solid var(--border-line);
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rail-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--taupe-muted);
+      margin-bottom: 4px;
+    }
+
+    .rail-link {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--taupe-muted);
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rail-link span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--cove-amber);
+      font-weight: 700;
+    }
+
+    .rail-link:hover, .rail-link.active {
+      color: var(--walnut-dark);
+      transform: translateX(4px);
+    }
+
+    /* CHAPTER BLOCKS */
+    .chapter-section {
+      margin-bottom: 76px;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chapter-section.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chap-head { margin-bottom: 24px; }
+
+    .chap-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--mocha-brown);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .chap-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2rem, 3.6vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--walnut-dark);
+    }
+
+    /* CAPYBARA EDITORIAL NOTE */
+    .mascot-note {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-line);
+      border-left: 4px solid var(--mocha-brown);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 18px rgba(61, 43, 31, 0.04);
+    }
+
+    .mascot-note p {
+      font-size: 0.91rem;
+      color: var(--taupe-muted);
+    }
+
+    /* PANEL CARDS */
+    .panel-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .luxe-panel {
+      background: var(--surface-white);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-line);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 20px rgba(61, 43, 31, 0.04);
+      transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .luxe-panel:hover {
+      border-color: var(--mocha-brown);
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(61, 43, 31, 0.1);
+    }
+
+    .panel-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--mocha-brown);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .luxe-panel h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--walnut-dark);
+      margin-bottom: 8px;
+    }
+
+    .luxe-panel p {
+      font-size: 0.92rem;
+      color: var(--taupe-muted);
+    }
+
+    /* TIMELINE STRIP */
+    .timeline-box {
+      margin-top: 20px;
+      background: var(--bg-sand);
+      border: 1px solid var(--border-line);
+      border-radius: 14px;
+      padding: 20px 24px;
+    }
+
+    /* TABLE */
+    .table-wrap {
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow-x: auto;
+      background: var(--surface-solid);
+      box-shadow: 0 8px 22px rgba(61, 43, 31, 0.05);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 15px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    th {
+      background: var(--walnut-dark);
+      color: #FFFDF9;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--mocha-soft); }
+
+    /* ACCORDION STACK */
+    .accordion-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .acc-item {
+      background: var(--surface-solid);
+      border: 1px solid var(--border-line);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .acc-item.open {
+      border-color: var(--mocha-brown);
+      box-shadow: 0 8px 20px rgba(61, 43, 31, 0.06);
+    }
+
+    .acc-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--walnut-dark);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .acc-trigger span.acc-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--cove-amber);
+      margin-right: 12px;
+    }
+
+    .acc-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s ease;
+      padding: 0 22px;
+      color: var(--taupe-muted);
+      font-size: 0.92rem;
+    }
+
+    .acc-item.open .acc-body {
+      max-height: 220px;
+      padding: 0 22px 20px;
+    }
+
+    /* INTERACTIVE DEMO LAB */
+    .demo-chamber {
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 26px rgba(61, 43, 31, 0.06);
+    }
+
+    .state-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .state-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-cream);
+      color: var(--taupe-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.25s ease;
+    }
+
+    .state-circle.cur {
+      background: var(--walnut-dark);
+      color: #FFFDF9;
+      border-color: var(--walnut-dark);
+      box-shadow: 0 6px 16px rgba(61, 43, 31, 0.25);
+      transform: scale(1.08);
+    }
+
+    .state-circle.fin {
+      outline: 2.5px solid var(--botanical-green);
+      outline-offset: 4px;
+    }
+
+    /* CONSOLE & CODE DI BUAT WARM WALNUT AGAR KONTRAS NYAMAN */
+    .terminal-screen {
+      margin-top: 14px;
+      background: #2C1F17;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.83rem;
+      color: #F7E8D4;
+      white-space: pre-wrap;
+    }
+
+    .dark-input {
+      width: min(100%, 340px);
+      padding: 11px 16px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-cream);
+      color: var(--walnut-dark);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 10px;
+      outline: none;
+    }
+
+    .dark-input:focus {
+      border-color: var(--walnut-dark);
+      background: #FFFFFF;
+    }
+
+    .tab-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stage-tab {
+      padding: 8px 15px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-cream);
+      color: var(--taupe-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .stage-tab.on {
+      background: var(--mocha-brown);
+      color: #FFFDF9;
+      border-color: var(--mocha-brown);
+    }
+
+    code.inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      font-weight: 700;
+      color: var(--walnut-dark);
+      background: var(--mocha-soft);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre.notation-box {
+      margin-top: 12px;
+      background: #2C1F17;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #F7E8D4;
+      overflow-x: auto;
+    }
+
+    /* QUIZ */
+    .quiz-item {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border-line);
+    }
+    .quiz-item:last-child { border-bottom: none; }
+    .quiz-q { font-weight: 700; margin-bottom: 12px; color: var(--walnut-dark); }
+    .quiz-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .opt-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-cream);
+      color: var(--walnut-dark);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: var(--mocha-soft);
+      border-color: var(--walnut-dark);
+    }
+
+    .opt-btn.ok {
+      background: var(--botanical-green);
+      border-color: var(--botanical-green);
+      color: #FFFFFF;
+    }
+
+    .opt-btn.no {
+      background: var(--terracotta-err);
+      border-color: var(--terracotta-err);
+      color: #FFFFFF;
+    }
+
+    .fb-line {
+      display: block;
+      margin-top: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--mocha-brown);
+    }
+
+    /* AUTHOR FOOTER */
+    .editorial-footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border-line);
+      background: var(--bg-sand);
+      padding: 36px 28px;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-showcase, .workspace-grid, .panel-grid-2 { grid-template-columns: 1fr; }
+      .chapter-rail { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sun-glow glow-top"></div>
+  <div class="sun-glow glow-bottom"></div>
+
+  <!-- DEFINISI ILUSTRASI CAPYBARA SVG (NUANSA MOCHA & CREAM) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="capy-svg" viewBox="0 0 100 120">
+      <defs>
+        <radialGradient id="furMocha" cx=".38" cy=".28" r=".85">
+          <stop offset="0" stop-color="#D4A67A"/>
+          <stop offset=".6" stop-color="#8D6E53"/>
+          <stop offset="1" stop-color="#5A4230"/>
+        </radialGradient>
+        <radialGradient id="furCream" cx=".4" cy=".3" r=".8">
+          <stop offset="0" stop-color="#F7EFE4"/>
+          <stop offset="1" stop-color="#D6BEA4"/>
+        </radialGradient>
+        <radialGradient id="yuzuWarm" cx=".35" cy=".3" r=".8">
+          <stop offset="0" stop-color="#F2C38B"/>
+          <stop offset=".6" stop-color="#C9935B"/>
+          <stop offset="1" stop-color="#9E6B38"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="50" cy="115" rx="34" ry="4" fill="#3D2B1F" opacity=".2"/>
+      <ellipse cx="30" cy="108" rx="11" ry="6.5" fill="#5A4230"/>
+      <ellipse cx="70" cy="108" rx="11" ry="6.5" fill="#5A4230"/>
+      <ellipse cx="50" cy="84" rx="36" ry="28" fill="url(#furMocha)" stroke="#3D2B1F" stroke-width="1.5"/>
+      <ellipse cx="50" cy="91" rx="24" ry="18" fill="url(#furCream)"/>
+      <ellipse cx="38" cy="111" rx="9.5" ry="5.5" fill="url(#furMocha)" stroke="#3D2B1F" stroke-width="1.2"/>
+      <ellipse cx="62" cy="111" rx="9.5" ry="5.5" fill="url(#furMocha)" stroke="#3D2B1F" stroke-width="1.2"/>
+      <circle cx="27" cy="30" r="7" fill="url(#furMocha)" stroke="#3D2B1F" stroke-width="1.2"/>
+      <circle cx="73" cy="30" r="7" fill="url(#furMocha)" stroke="#3D2B1F" stroke-width="1.2"/>
+      <rect x="19" y="24" width="62" height="52" rx="26" fill="url(#furMocha)" stroke="#3D2B1F" stroke-width="1.5"/>
+      <ellipse cx="50" cy="61" rx="20" ry="13" fill="url(#furCream)"/>
+      <ellipse cx="50" cy="53" rx="8.5" ry="4.5" fill="#3D2B1F"/>
+      <path d="M50 57v5" stroke="#3D2B1F" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M43 63 Q50 69 57 63" stroke="#3D2B1F" fill="none" stroke-width="1.7" stroke-linecap="round"/>
+      <ellipse cx="34" cy="43" rx="4.2" ry="5" fill="#231710"/>
+      <ellipse cx="66" cy="43" rx="4.2" ry="5" fill="#231710"/>
+      <circle cx="35.5" cy="41" r="1.5" fill="#FFFDF9"/>
+      <circle cx="67.5" cy="41" r="1.5" fill="#FFFDF9"/>
+      <circle cx="50" cy="18" r="9.5" fill="url(#yuzuWarm)" stroke="#3D2B1F" stroke-width="1.4"/>
+      <path d="M50 9q2-4.5 6-5q-.8 4.5-6 5z" fill="#4D7C56" stroke="#3D2B1F" stroke-width="1"/>
+    </symbol>
+  </svg>
+
+  <!-- ARCHITECTURAL TOP HEADER -->
+  <header class="arch-header">
+    <div class="arch-inner">
+      <div class="studio-mark">
+        <span class="studio-line"></span>
+        CAPYBARA AUTOMATA ARCHIVE
+      </div>
+      <div class="top-status" id="quizScoreBadge">KUIS: 0 / 3 SELESAI</div>
+    </div>
+  </header>
+
+  <!-- HERO SHOWCASE -->
+  <section class="hero-showcase">
+    <div>
+      <div class="hero-eyebrow">TEORI BAHASA FORMAL &amp; AUTOMATA</div>
+      <h1 class="hero-headline">
+        Automata untuk <em>Dunia Nyata</em>
+      </h1>
+      <p class="hero-summary">
+        Eksplorasi komprehensif mengenai alasan fundamental dirumuskannya teori bahasa formal, pemetaan hierarki mesin abstrak, serta penerapannya dalam arsitektur compiler, pencarian pola, hingga verifikasi sistem.
+      </p>
+      <div class="cta-group">
+        <a href="#tujuan" class="btn-luxe btn-walnut">Mulai Membaca</a>
+        <a href="#demo" class="btn-luxe btn-outline">Simulasi Mesin DFA</a>
+      </div>
+    </div>
+
+    <!-- CAPYBARA LOUNGE ILLUSTRATION CARD -->
+    <div class="lounge-frame">
+      <svg class="capy-float-slow" width="160" height="185" viewBox="0 0 100 120">
+        <circle class="lamp-pulse" cx="16" cy="22" r="5" fill="#C9935B"/>
+        <circle class="lamp-pulse" cx="84" cy="26" r="4" fill="#4D7C56" style="animation-delay:1s"/>
+        <use href="#capy-svg"/>
+      </svg>
+      <div class="frame-caption">
+        “Komputer adalah mesin logika deterministik—Teori Bahasa Formal adalah buku aturan mainnya.”
+      </div>
+    </div>
+  </section>
+
+  <!-- ASYMMETRIC WORKSPACE (STICKY SIDE RAIL + EDITORIAL FLOW) -->
+  <div class="workspace-grid">
+    <aside class="chapter-rail">
+      <div class="rail-label">DAFTAR BAB</div>
+      <a href="#tujuan" class="rail-link active"><span>01</span> Dibuat untuk Apa?</a>
+      <a href="#peta" class="rail-link"><span>02</span> Peta Hierarki</a>
+      <a href="#bidang" class="rail-link"><span>03</span> Bidang Penerapan</a>
+      <a href="#demo" class="rail-link"><span>04</span> Simulasi Interaktif</a>
+      <a href="#contoh" class="rail-link"><span>05</span> Notasi &amp; Kode</a>
+      <a href="#kuis" class="rail-link"><span>06</span> Evaluasi Singkat</a>
+    </aside>
+
+    <main>
+      <!-- BAB 01: DIBUAT UNTUK APA -->
+      <section id="tujuan" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 01 // FUNDAMENTALS</div>
+          <h2 class="chap-title">Untuk Apa Teori Bahasa Formal &amp; Automata Dibuat?</h2>
+        </div>
+
+        <div class="mascot-note">
+          <svg style="width:46px; height:54px; flex-shrink:0;"><use href="#capy-svg"/></svg>
+          <p>
+            <strong>Teori bahasa formal</strong> mempelajari bahasa sebagai himpunan string dengan aturan sintaks ketat dan bebas ambiguitas. <strong>Automata</strong> adalah model mesin abstrak yang membaca string untuk memutuskan keanggotaannya dalam suatu bahasa.
+          </p>
+        </div>
+
+        <div class="panel-grid-2">
+          <article class="luxe-panel">
+            <span class="panel-tag">01 // Modeling</span>
+            <h3>Memodelkan Komputasi</h3>
+            <p>Memberi representasi matematis tentang cara komputer memproses input, mulai dari mesin berhingga sederhana (<em>Finite Automata</em>) hingga model komputasi universal (<em>Mesin Turing</em>).</p>
+          </article>
+
+          <article class="luxe-panel">
+            <span class="panel-tag">02 // Computability</span>
+            <h3>Menentukan Batas Algoritma</h3>
+            <p>Membuktikan adanya persoalan yang mustahil diselesaikan algoritma mana pun (seperti <em>Halting Problem</em>), sekaligus mengklasifikasikan bahasa berdasarkan kebutuhan memorinya.</p>
+          </article>
+
+          <article class="luxe-panel">
+            <span class="panel-tag">03 // Specification</span>
+            <h3>Mendefinisikan Tata Bahasa</h3>
+            <p>Menyediakan notasi formal (<em>Regex</em>, <em>CFG</em>, <em>BNF</em>) guna merumuskan sintaks bahasa pemrograman, format pertukaran data, dan protokol komunikasi secara presisi.</p>
+          </article>
+
+          <article class="luxe-panel">
+            <span class="panel-tag">04 // Engineering</span>
+            <h3>Fondasi Rekayasa Perangkat Lunak</h3>
+            <p>Menjadi landasan utama pembangunan <em>compiler</em>, <em>interpreter</em>, mesin pencari pola teks, validator struktur dokumen, serta alat verifikasi keamanan sistem.</p>
+          </article>
+        </div>
+
+        <div class="timeline-box">
+          <span class="panel-tag">HISTORICAL MILESTONES</span>
+          <p style="font-size:0.9rem; color:var(--taupe-muted);">
+            <strong>1936</strong> Alan Turing memperkenalkan Mesin Turing &bull; <strong>1943</strong> McCulloch &amp; Pitts memodelkan jaringan saraf berhingga &bull; <strong>1956</strong> Stephen Kleene merumuskan Regular Expression dan Noam Chomsky menyusun Hierarki Tata Bahasa &bull; <strong>1959</strong> Rabin &amp; Scott membuktikan kesetaraan NFA dan DFA.
+          </p>
+        </div>
+      </section>
+
+      <!-- BAB 02: PETA HIERARKI -->
+      <section id="peta" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 02 // CHOMSKY TAXONOMY</div>
+          <h2 class="chap-title">Peta Relasi: Teori, Mesin &amp; Pemakaian</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tingkat</th>
+                <th>Kelas Bahasa</th>
+                <th>Mesin Pengenal</th>
+                <th>Penerapan Utama</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Tipe-3</strong></td>
+                <td>Regular</td>
+                <td>DFA / NFA / Regex</td>
+                <td>Lexer, pencarian teks cepat, validasi format input, kontrol state sederhana</td>
+              </tr>
+              <tr>
+                <td><strong>Tipe-2</strong></td>
+                <td>Context-Free</td>
+                <td>Pushdown Automaton</td>
+                <td>Parser sintaks bahasa pemrograman, validasi HTML/XML/JSON, pemrosesan bahasa alami</td>
+              </tr>
+              <tr>
+                <td><strong>Tipe-1</strong></td>
+                <td>Context-Sensitive</td>
+                <td>Linear Bounded Automaton</td>
+                <td>Analisis semantik terikat konteks, pemodelan struktur bahasa alami kompleks</td>
+              </tr>
+              <tr>
+                <td><strong>Tipe-0</strong></td>
+                <td>Recursively Enumerable</td>
+                <td>Mesin Turing</td>
+                <td>Teori komputabilitas, decidability, dan analisis kompleksitas algoritma (P vs NP)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BAB 03: BIDANG PENERAPAN (ACCORDION INTERAKTIF) -->
+      <section id="bidang" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 03 // PRACTICAL DOMAINS</div>
+          <h2 class="chap-title">Dipakai di Bidang Apa Saja?</h2>
+        </div>
+
+        <p style="font-size:0.9rem; color:var(--taupe-muted); margin-bottom:16px;">
+          Klik setiap bidang di bawah ini untuk membuka rincian cara kerja automata di dalamnya:
+        </p>
+
+        <div class="accordion-stack">
+          <div class="acc-item open">
+            <button class="acc-trigger">
+              <span><span class="acc-meta">01</span>Compiler &amp; Interpreter</span>
+              <span>−</span>
+            </button>
+            <div class="acc-body">
+              Tahap <strong>analisis leksikal</strong> memakai DFA (dari regex) untuk memecah kode sumber menjadi token seperti kata kunci, angka, dan identifier. Tahap <strong>analisis sintaks</strong> memakai CFG dan PDA (parser LL/LR) untuk menyusun <em>parse tree</em> seperti pada alat Lex/Flex dan Yacc/Bison.
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button class="acc-trigger">
+              <span><span class="acc-meta">02</span>Pencarian &amp; Pencocokan Pola</span>
+              <span>+</span>
+            </button>
+            <div class="acc-body">
+              Perintah <code class="inline">grep</code>, fitur pencarian di editor kode, filter spam, hingga <em>Intrusion Detection System (IDS)</em> mengeksekusi mesin DFA/NFA untuk memindai pola string secara linear dengan efisiensi memori tinggi.
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button class="acc-trigger">
+              <span><span class="acc-meta">03</span>Validasi Input &amp; Struktur Dokumen</span>
+              <span>+</span>
+            </button>
+            <div class="acc-body">
+              Formulir digital memvalidasi format email, nomor telepon, atau NIM memakai Regular Expression. Sementara dokumen <strong>HTML, XML, dan JSON</strong> memerlukan parser Context-Free (PDA) untuk memastikan pasangan tag dan kurung bersarang secara valid.
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button class="acc-trigger">
+              <span><span class="acc-meta">04</span>AI Game &amp; Sistem Kendali Otomatis</span>
+              <span>+</span>
+            </button>
+            <div class="acc-body">
+              <strong>Finite State Machine (FSM)</strong> mengatur perilaku karakter NPC dalam game (<em>Patrol &rarr; Chase &rarr; Attack &rarr; Retreat</em>). Logika perpindahan state yang sama mengendalikan lampu lalu lintas, lift, dan mesin penjual otomatis.
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button class="acc-trigger">
+              <span><span class="acc-meta">05</span>Pemrosesan Bahasa Alami (NLP) &amp; AI</span>
+              <span>+</span>
+            </button>
+            <div class="acc-body">
+              <em>Probabilistic CFG</em> membedah struktur gramatikal kalimat pada asisten suara dan pemeriksa tata bahasa. Fitur <em>autocomplete</em> serta <em>spell checker</em> memanfaatkan struktur <em>Trie</em> dan <em>Finite-State Transducer</em>.
+            </div>
+          </div>
+
+          <div class="acc-item">
+            <button class="acc-trigger">
+              <span><span class="acc-meta">06</span>Verifikasi Keamanan Sistem &amp; Bioinformatika</span>
+              <span>+</span>
+            </button>
+            <div class="acc-body">
+              <strong>Model checking</strong> membuktikan protokol jaringan (seperti TCP) dan rangkaian prosesor bebas dari <em>deadlock</em>. Dalam bioinformatika, grammar formal memetakan motif urutan DNA serta struktur sekunder lipatan untaian RNA.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAB 04: DEMO INTERAKTIF -->
+      <section id="demo" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 04 // INTERACTIVE LAB</div>
+          <h2 class="chap-title">Simulasi Interaktif Automata</h2>
+        </div>
+
+        <!-- DEMO 1: VENDING MACHINE DFA -->
+        <div class="demo-chamber">
+          <span class="panel-tag">SIMULASI 01 // DETERMINISTIC FINITE AUTOMATON</span>
+          <h3 style="margin-bottom:6px;">Mesin Penjual Jeruk Yuzu Capybara (DFA)</h3>
+          <p style="font-size:0.9rem; color:var(--taupe-muted);">
+            Harga jeruk yuzu adalah <strong>Rp3.000</strong>. Mesin hanya menerima pecahan koin <strong>Rp1.000</strong> dan <strong>Rp2.000</strong>. State <code class="inline">q0..q3</code> menunjukkan saldo masuk, dengan <code class="inline">q3</code> sebagai state akhir.
+          </p>
+          <div class="state-row" id="st"></div>
+          <div class="cta-group">
+            <button class="btn-luxe btn-walnut" data-c="1" style="padding:9px 18px; font-size:0.82rem;">+ Rp1.000</button>
+            <button class="btn-luxe btn-walnut" data-c="2" style="padding:9px 18px; font-size:0.82rem;">+ Rp2.000</button>
+            <button class="btn-luxe btn-outline" id="rs" style="padding:9px 18px; font-size:0.82rem;">Reset</button>
+          </div>
+          <div class="terminal-screen" id="vlog">[READY] Menunggu koin dimasukkan...</div>
+        </div>
+
+        <!-- DEMO 2 & 3 -->
+        <div class="panel-grid-2">
+          <div class="demo-chamber" style="margin-bottom:0;">
+            <span class="panel-tag">SIMULASI 02 // REGEX ENGINE</span>
+            <h3>Validator Pola Input</h3>
+            <p style="font-size:0.88rem; color:var(--taupe-muted);">Masukkan NIM, email, atau nomor HP untuk menguji pencocokan pola otomatis:</p>
+            <input class="dark-input" id="rx" value="D121251005" aria-label="teks untuk dicek" maxlength="40" />
+            <div class="terminal-screen" id="rxo"></div>
+          </div>
+
+          <div class="demo-chamber" style="margin-bottom:0;">
+            <span class="panel-tag">SIMULASI 03 // COMPILER PIPELINE</span>
+            <h3>Tahapan Kompilasi Kode</h3>
+            <div class="tab-strip">
+              <button class="stage-tab on" data-t="0">01. Lexer</button>
+              <button class="stage-tab" data-t="1">02. Parser</button>
+              <button class="stage-tab" data-t="2">03. Semantik</button>
+              <button class="stage-tab" data-t="3">04. Codegen</button>
+            </div>
+            <div class="terminal-screen" id="tb"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAB 05: CONTOH NYATA -->
+      <section id="contoh" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 05 // FORMAL NOTATIONS</div>
+          <h2 class="chap-title">Contoh Penerapan &amp; Cuplikan Kode</h2>
+        </div>
+
+        <div class="panel-grid-2">
+          <article class="luxe-panel">
+            <span class="panel-tag">01 // REGEX NOMOR HP</span>
+            <h3>Validasi Nomor Seluler Indonesia</h3>
+            <pre class="notation-box">^(\+62|62|0)8[1-9][0-9]{6,10}$
+Cocok : 081234567890 | +6281234567890
+Tidak : 0712345678</pre>
+          </article>
+
+          <article class="luxe-panel">
+            <span class="panel-tag">02 // TOKENIZER LEXER</span>
+            <h3>Pemecahan Token Kode Sumber</h3>
+            <pre class="notation-box">ANGKA      : [0-9]+
+IDENTIFIER : [a-zA-Z_][a-zA-Z0-9_]*
+"x1 = 20 + y" &rarr; IDENT(x1), =, ANGKA(20), +, IDENT(y)</pre>
+          </article>
+
+          <article class="luxe-panel">
+            <span class="panel-tag">03 // CONTEXT-FREE GRAMMAR</span>
+            <h3>Grammar Ekspresi Aritmatika</h3>
+            <pre class="notation-box">E &rarr; E + T | T
+T &rarr; T * F | F
+F &rarr; ( E ) | angka</pre>
+          </article>
+
+          <article class="luxe-panel">
+            <span class="panel-tag">04 // PUSHDOWN AUTOMATON</span>
+            <h3>Validasi Tag HTML Bersarang</h3>
+            <pre class="notation-box">&lt;div&gt;&lt;p&gt;halo&lt;/p&gt;&lt;/div&gt;  &rarr; VALID
+&lt;div&gt;&lt;p&gt;halo&lt;/div&gt;&lt;/p&gt;  &rarr; TIDAK VALID</pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- BAB 06: KUIS MINI -->
+      <section id="kuis" class="chapter-section">
+        <div class="chap-head">
+          <div class="chap-num">CHAPTER 06 // EVALUATION</div>
+          <h2 class="chap-title">Kuis Pemahaman Singkat</h2>
+        </div>
+
+        <div class="demo-chamber">
+          <div class="quiz-item">
+            <div class="quiz-q">1. Tahap analisis leksikal (Lexer) pada compiler umumnya diimplementasikan menggunakan...</div>
+            <div class="quiz-opts">
+              <button class="opt-btn" data-ok="1">DFA / Regular Expression</button>
+              <button class="opt-btn">Mesin Turing</button>
+              <button class="opt-btn">Memori Stack Saja</button>
+            </div>
+            <span class="fb-line"></span>
+          </div>
+
+          <div class="quiz-item">
+            <div class="quiz-q">2. Memeriksa keseimbangan tag HTML yang bersarang membutuhkan kekuatan bahasa...</div>
+            <div class="quiz-opts">
+              <button class="opt-btn">Regular Language</button>
+              <button class="opt-btn" data-ok="1">Context-Free Language (PDA)</button>
+              <button class="opt-btn">Tanpa Tata Bahasa</button>
+            </div>
+            <span class="fb-line"></span>
+          </div>
+
+          <div class="quiz-item">
+            <div class="quiz-q">3. Halting Problem menunjukkan secara matematis bahwa...</div>
+            <div class="quiz-opts">
+              <button class="opt-btn">Semua masalah dapat diselesaikan algoritma</button>
+              <button class="opt-btn" data-ok="1">Ada masalah yang tak terselesaikan secara algoritmik</button>
+              <button class="opt-btn">Komputer selalu berhenti tepat waktu</button>
+            </div>
+            <span class="fb-line"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- EDITORIAL FOOTER -->
+  <footer class="editorial-footer">
+    <div class="footer-inner">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <svg style="width:46px; height:54px;"><use href="#capy-svg"/></svg>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--taupe-muted); letter-spacing:0.12em;">PENYUSUN MATERI</div>
+          <div style="font-size:1.1rem; font-weight:700; color:var(--walnut-dark);">Nurul Rifka Annisa</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; font-weight:700; color:var(--mocha-brown);">NIM: D121251005</div>
+        </div>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--taupe-muted);">
+        TEORI BAHASA FORMAL &amp; AUTOMATA // CAPYBARA LAB
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll Reveal Transition
+    const chapterObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          const id = entry.target.getAttribute('id');
+          document.querySelectorAll('.rail-link').forEach((link) => {
+            link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+          });
+        }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.chapter-section').forEach((sec) => chapterObs.observe(sec));
+
+    // Accordion Bidang Penerapan
+    document.querySelectorAll('.acc-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        item.classList.toggle('open');
+        btn.lastElementChild.textContent = item.classList.contains('open') ? '−' : '+';
+      });
+    });
+
+    // 1. Mesin Penjual Jeruk Yuzu (DFA)
+    let tot = 0;
+    const stWrap = document.getElementById('st');
+    const vlog = document.getElementById('vlog');
+
+    function drawSt() {
+      let h = '';
+      for (let i = 0; i <= 3; i++) {
+        h += `<span class="state-circle${i === tot ? ' cur' : ''}${i === 3 ? ' fin' : ''}">q${i}</span>`;
+        if (i < 3) h += `<span style="color:var(--taupe-muted); font-family:'JetBrains Mono',monospace;">&rarr;</span>`;
+      }
+      stWrap.innerHTML = h;
+    }
+    drawSt();
+
+    document.querySelectorAll('[data-c]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const c = Number(b.dataset.c);
+        const old = tot;
+        tot += c;
+        if (tot >= 3) {
+          tot = 3;
+          drawSt();
+          const chg = (old + c > 3) ? '\n[INFO] Kembalian Rp1.000 dikeluarkan.' : '';
+          vlog.textContent = `[TRANSISI] q${old} --(+Rp${c * 1000})--> q3 (STATE AKHIR)\n[STATUS] Jeruk yuzu keluar — DITERIMA.${chg}`;
+          setTimeout(() => { tot = 0; drawSt(); }, 1500);
+        } else {
+          drawSt();
+          vlog.textContent = `[TRANSISI] q${old} --(+Rp${c * 1000})--> q${tot}\n[STATUS] Saldo Rp${tot * 1000} — masukkan koin tambahan.`;
+        }
+      });
+    });
+
+    document.getElementById('rs').addEventListener('click', () => {
+      tot = 0;
+      drawSt();
+      vlog.textContent = '[RESET] Mesin kembali ke state q0.';
+    });
+
+    // 2. Validator Regex
+    const pats = [
+      ['Format NIM (1 huruf + 9 angka)', /^[A-Z][0-9]{9}$/],
+      ['Nomor HP Indonesia', /^(\+62|62|0)8[1-9][0-9]{6,10}$/],
+      ['Email Standar', /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/],
+      ['Hanya Angka', /^[0-9]+$/]
+    ];
+    const rx = document.getElementById('rx');
+    const rxo = document.getElementById('rxo');
+
+    function chk() {
+      const v = rx.value.trim();
+      rxo.textContent = pats.map((p) => `${p[1].test(v) ? '[VALID]  ' : '[TIDAK]  '} ${p[0]}`).join('\n');
+    }
+    rx.addEventListener('input', chk);
+    chk();
+
+    // 3. Compiler Stages
+    const tx = [
+      'LEXER (DFA / Regex)\nMemecah teks kode menjadi token:\n"x = 3 + 4" -> IDENT(x) ASSIGN ANGKA(3) PLUS ANGKA(4)',
+      'PARSER (CFG / PDA)\nMemeriksa susunan token dan membangun Parse Tree:\nAssign(x, Plus(3, 4))',
+      'SEMANTIK\nMemeriksa makna program: apakah variabel x sudah dideklarasikan dan tipenya cocok?',
+      'CODEGEN\nMengubah pohon sintaks menjadi instruksi kode mesin:\nLOAD 3 -> ADD 4 -> STORE x'
+    ];
+    const tb = document.getElementById('tb');
+    const tabs = document.querySelectorAll('.stage-tab');
+    function setTab(i) {
+      tb.textContent = tx[i];
+      tabs.forEach((b) => b.classList.toggle('on', Number(b.dataset.t) === i));
+    }
+    tabs.forEach((b) => b.addEventListener('click', () => setTab(Number(b.dataset.t))));
+    setTab(0);
+
+    // 4. Kuis Mini
+    let score = 0;
+    const badge = document.getElementById('quizScoreBadge');
+    document.querySelectorAll('.quiz-item').forEach((q) => {
+      const fb = q.querySelector('.fb-line');
+      const btns = q.querySelectorAll('.opt-btn');
+      let done = false;
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          if (done) return;
+          done = true;
+          if (b.dataset.ok) {
+            b.classList.add('ok');
+            fb.textContent = 'BENAR // Jawaban tepat.';
+            score++;
+            badge.textContent = `KUIS: ${score} / 3 SELESAI`;
+          } else {
+            b.classList.add('no');
+            q.querySelector('[data-ok]').classList.add('ok');
+            fb.textContent = 'KURANG TEPAT // Perhatikan jawaban hijau.';
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
